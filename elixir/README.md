@@ -52,7 +52,7 @@ in
 
 ## CI
 
-`elixir/modules/ci.nix` is [the shared ci module](../README.md#ci) with `scan-deps` on `mix.lock`. It also adds a `check` script, which compiles with warnings as errors, checks formatting, runs credo when `mix.lock` has it, reports `mix hex.audit` and runs `mix test`, and sets `enterTest` to run it with `MIX_ENV=test`. A project can replace it with its own `scripts.check.exec`. A project that sets its own `enterTest` runs that as well, not instead. Previews and releases use the shared `preview.yml` and `release.yml`.
+`elixir/modules/ci.nix` is [the shared ci module](../README.md#ci) with `scan-deps` on `mix.lock`. It also adds a `check` script, which compiles with warnings as errors, checks formatting and unused `mix.lock` entries, runs credo, sobelow and `mix deps.audit` when `mix.lock` has them, reports `mix hex.audit` and runs `mix test`, and sets `enterTest` to run it with `MIX_ENV=test`. Credo takes its strictness from `.credo.exs`, sobelow its settings from `.sobelow-conf` when there is one, and `mix deps.audit` skips the packages in `kit.ci.auditIgnorePackages`. A project can replace it with its own `scripts.check.exec`. A project that sets its own `enterTest` runs that as well, not instead. Previews and releases use the shared `preview.yml` and `release.yml`.
 
 ```yaml
 # ci: on pull_request and push to main
