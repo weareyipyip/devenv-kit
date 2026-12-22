@@ -52,7 +52,7 @@ in
 
 ## CI
 
-`elixir/modules/ci.nix` is [the shared ci module](../README.md#ci) with `scan-deps` on `mix.lock`. Previews and releases use the shared `preview.yml` and `release.yml`.
+`elixir/modules/ci.nix` is [the shared ci module](../README.md#ci) with `scan-deps` on `mix.lock`. It also adds a `check` script, which compiles with warnings as errors, checks formatting, runs credo when `mix.lock` has it, reports `mix hex.audit` and runs `mix test`, and sets `enterTest` to run it with `MIX_ENV=test`. A project can replace it with its own `scripts.check.exec`. A project that sets its own `enterTest` runs that as well, not instead. Previews and releases use the shared `preview.yml` and `release.yml`.
 
 ```yaml
 # ci: on pull_request and push to main
@@ -62,7 +62,7 @@ jobs:
     secrets: inherit
 ```
 
-- **Tests:** `devenv test`, with `deps` and `_build` cached from the default branch.
+- **Tests:** `devenv test`, so the `check` script, with `deps` and `_build` cached from the default branch.
 - **Image and SBOM:** from the PR head, without a push. Pushes upload the SBOM under the branch name.
 
 ## Test

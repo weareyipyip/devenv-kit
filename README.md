@@ -21,7 +21,7 @@ To update, change the commit and run `devenv update devenv-kit`. Pin the same co
 ## Layout
 
 - `<flavour>/default.nix`: the helpers.
-- `<flavour>/modules/ci.nix`: the shared ci module with that flavour's lockfiles.
+- `<flavour>/modules/ci.nix`: the shared ci module with that flavour's lockfiles and checks.
 - `<flavour>/fixtures/` and `<flavour>/fixtures.nix`: test apps and their outputs.
 - `modules/ci.nix` and `.github/workflows/{build,preview,release,mark-verified}.yml`: the CI that every flavour shares, below.
 - `.github/workflows/<flavour>-*.yml`: that flavour's workflows.
