@@ -32,6 +32,20 @@ on:
       url-domain:
         type: string
         default: preview.yipyip.nl
+    # declared, so a caller in another organization, where `secrets: inherit` does not work, can pass them
+    secrets:
+      REGISTRY_TOKEN:
+        description: registry password, without the gcp inputs
+        required: false
+      REGISTRY_USER:
+        description: registry user for REGISTRY_TOKEN, such as _json_key for a Google service account key
+        required: false
+      DTRACK_API_KEY:
+        description: Dependency-Track API key; without it the SBOM is not uploaded
+        required: false
+      DTRACK_HEADERS:
+        description: extra Dependency-Track request headers as a JSON object
+        required: false
     outputs:
       image:
         description: the pushed preview image as a digest reference, empty if none
@@ -41,7 +55,11 @@ jobs:
   image:
     if: contains(github.event.pull_request.labels.*.name, 'preview')
     uses: ./.github/workflows/build.yml
-    secrets: inherit
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+      DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
+      DTRACK_HEADERS: ${{ secrets.DTRACK_HEADERS }}
     with:
       ref: ${{ github.event.pull_request.head.sha }}
       # the ci workflow scans the same commit
