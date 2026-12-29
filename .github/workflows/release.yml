@@ -31,6 +31,20 @@ on:
         description: a release only resolves an image that mark-verified.yml marked as verified for its commit
         type: boolean
         default: false
+    # declared, so a caller in another organization, where `secrets: inherit` does not work, can pass them
+    secrets:
+      REGISTRY_TOKEN:
+        description: registry password, without the gcp inputs
+        required: false
+      REGISTRY_USER:
+        description: registry user for REGISTRY_TOKEN, such as _json_key for a Google service account key
+        required: false
+      DTRACK_API_KEY:
+        description: Dependency-Track API key; without it the SBOM is not uploaded
+        required: false
+      DTRACK_HEADERS:
+        description: extra Dependency-Track request headers as a JSON object
+        required: false
     outputs:
       version:
         description: the version the release builds, e.g. 1.2.3
@@ -64,7 +78,11 @@ jobs:
     needs: version
     if: github.event.action == 'published' && github.event.release.prerelease
     uses: ./.github/workflows/build.yml
-    secrets: inherit
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+      DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
+      DTRACK_HEADERS: ${{ secrets.DTRACK_HEADERS }}
     with:
       version: ${{ needs.version.outputs.version }}
       scan-deps: false

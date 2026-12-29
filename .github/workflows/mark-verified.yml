@@ -17,6 +17,14 @@ on:
       gcp-service-account:
         type: string
         default: ""
+    # declared, so a caller in another organization, where `secrets: inherit` does not work, can pass them
+    secrets:
+      REGISTRY_TOKEN:
+        description: registry password, without the gcp inputs
+        required: false
+      REGISTRY_USER:
+        description: registry user for REGISTRY_TOKEN, such as _json_key for a Google service account key
+        required: false
     outputs:
       image:
         description: <image>:verified-<commit sha>

@@ -8,6 +8,14 @@
 name: Elixir CI
 on:
   workflow_call:
+    # declared, so a caller in another organization, where `secrets: inherit` does not work, can pass them
+    secrets:
+      DTRACK_API_KEY:
+        description: Dependency-Track API key; without it the SBOM is not uploaded
+        required: false
+      DTRACK_HEADERS:
+        description: extra Dependency-Track request headers as a JSON object
+        required: false
 
 defaults:
   run:
@@ -43,7 +51,9 @@ jobs:
 
   image:
     uses: ./.github/workflows/build.yml
-    secrets: inherit
+    secrets:
+      DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
+      DTRACK_HEADERS: ${{ secrets.DTRACK_HEADERS }}
     with:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
       sbom-version: ${{ github.event_name == 'push' && github.ref_name || '' }}

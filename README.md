@@ -63,7 +63,7 @@ Run them as `devenv --profile ci shell -- <script>`.
 
 ### Reusable workflows
 
-A project passes the image repository and the registry login, and its secrets with `secrets: inherit`. The workflows need the ci module and `outputs.deps`, and `id-token: write` only for the gcp inputs. For pull requests and the default branch each flavour has its own, such as [`elixir-ci.yml`](elixir/README.md#ci).
+A project passes the image repository and the registry login, and its secrets with `secrets: inherit`. That only works within one GitHub organization or enterprise; a project elsewhere [passes them by name](#from-another-organization). The workflows need the ci module and `outputs.deps`, and `id-token: write` only for the gcp inputs. For pull requests and the default branch each flavour has its own, such as [`elixir-ci.yml`](elixir/README.md#ci).
 
 ```yaml
 # preview, its own workflow file: on pull_request: types: [labeled, synchronize]
@@ -124,3 +124,13 @@ With the `preview` label, `preview.yml` pushes `<image>:pr-<number>-<8 character
 - **Directly published release:** GitHub sends both `published` and `released`. The `published` run builds nothing and outputs no image, so a deploy job with `if: needs.release.outputs.image != ''` only runs once.
 
 All build through `build.yml`, which they share: it restores and on the default branch saves the compiled deps (an import failure falls back to compiling them), runs `build-sbom`, `smoke-test`, `scan-deps` (not on a release or preview), keeps `sbom.cdx.json` and `osv.json` as the `sbom` artifact, uploads the SBOM, and pushes as its very last step. It pushes with a Google access token from the gcp inputs, otherwise with the secrets `REGISTRY_TOKEN` and `REGISTRY_USER`. The SBOM upload uses the secrets `DTRACK_API_KEY` and optionally `DTRACK_HEADERS`.
+
+#### From another organization
+
+Pass the secrets the project has by name instead of `secrets: inherit`. All are optional: `REGISTRY_TOKEN`, `REGISTRY_USER`, `DTRACK_API_KEY` and `DTRACK_HEADERS`; `mark-verified.yml` takes only the registry ones and `elixir-ci.yml` only the Dependency-Track ones. With a Google service account key instead of the gcp inputs:
+
+```yaml
+    secrets:
+      REGISTRY_USER: _json_key
+      REGISTRY_TOKEN: ${{ secrets.GCP_SERVICE_ACCOUNT_KEYFILE }}
+```
