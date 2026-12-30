@@ -10,6 +10,7 @@
 }:
 let
   releases = {
+    lazy_html = "dashbitco/lazy_html";
     mdex_native = "leandrocp/mdex_native";
     vix = "akash-akya/vix";
   };
@@ -33,7 +34,7 @@ let
   isForTarget =
     file: lib.any (target: lib.hasInfix "-${target}-" file || lib.hasInfix "-${target}." file) targets;
 
-  # others, such as lazy_html, are only used in tests; the build error names any that is missing
+  # the build error names any package that is missing here
   known = lib.filter (dependency: releases ? ${dependency.app}) dependencies;
 
   artifacts =
